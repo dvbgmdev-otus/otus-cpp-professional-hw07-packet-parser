@@ -33,10 +33,12 @@ if(1) # CORE LIBRARY BLOCK
 
     set(${CORE_SRC}
         ${SRC_DIR}/bulk_format.cpp
+        ${SRC_DIR}/bulk_processor.cpp
     )
 
     set(COVERAGE_SRC
         ${SRC_DIR}/bulk_format.cpp
+        ${SRC_DIR}/bulk_processor.cpp
     )
 
     if(${CORE_SRC})
