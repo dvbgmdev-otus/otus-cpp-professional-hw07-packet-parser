@@ -53,6 +53,10 @@ add_unit_test(bulk_processor_test
     ${UNIT_TEST_DIR}/bulk_processor_test.cpp
 )
 
+add_unit_test(bulk_writer_test
+    ${UNIT_TEST_DIR}/bulk_writer_test.cpp
+)
+
 add_unit_test(command_reader_test
     ${UNIT_TEST_DIR}/command_reader_test.cpp
 )
