@@ -57,6 +57,10 @@ add_unit_test(bulk_writer_test
     ${UNIT_TEST_DIR}/bulk_writer_test.cpp
 )
 
+add_unit_test(cli_args_test
+    ${UNIT_TEST_DIR}/cli_args_test.cpp
+)
+
 add_unit_test(command_reader_test
     ${UNIT_TEST_DIR}/command_reader_test.cpp
 )

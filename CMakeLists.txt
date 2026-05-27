@@ -35,6 +35,7 @@ if(1) # CORE LIBRARY BLOCK
         ${SRC_DIR}/bulk_format.cpp
         ${SRC_DIR}/bulk_processor.cpp
         ${SRC_DIR}/bulk_writer.cpp
+        ${SRC_DIR}/cli_args.cpp
         ${SRC_DIR}/command_reader.cpp
     )
 
@@ -42,6 +43,7 @@ if(1) # CORE LIBRARY BLOCK
         ${SRC_DIR}/bulk_format.cpp
         ${SRC_DIR}/bulk_processor.cpp
         ${SRC_DIR}/bulk_writer.cpp
+        ${SRC_DIR}/cli_args.cpp
         ${SRC_DIR}/command_reader.cpp
     )
 
