@@ -33,7 +33,7 @@ protected:
     std::vector<std::string> events;
     std::size_t finish_count = 0;
 };
-    
+
 #if (1)  // 1. Построчное чтение команд
 
 // 1.1 Все строки входного потока передаются как команды.
@@ -113,4 +113,29 @@ TEST_F(CommandReaderTest, ReadAll_WhenInputIsEmpty_EmitsOnlyFinish) {
     EXPECT_EQ((std::vector<std::string>{ "finish" }), events);
 }
 
-#endif  // Построчное чтение команд
+#endif
+
+#if (1)  // 2. Время получения команд
+
+// 2.1 Конструктор по умолчанию использует текущее системное время.
+TEST_F(CommandReaderTest, ReadAll_WhenDefaultClockUsed_EmitsCurrentTimestamp) {
+    std::istringstream input("cmd1\n");
+    const std::time_t before = std::time(nullptr);
+    CommandReader reader(
+        input,
+        [this](const std::string& command, std::time_t received_at) {
+            save_command(command, received_at);
+        },
+        [this]() { save_finish(); });
+
+    reader.read_all();
+
+    const std::time_t after = std::time(nullptr);
+
+    ASSERT_EQ(1U, commands.size());
+    EXPECT_EQ("cmd1", commands[0].first);
+    EXPECT_LE(before, commands[0].second);
+    EXPECT_LE(commands[0].second, after);
+}
+
+#endif
