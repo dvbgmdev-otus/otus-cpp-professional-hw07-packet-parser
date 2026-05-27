@@ -53,6 +53,10 @@ add_unit_test(bulk_processor_test
     ${UNIT_TEST_DIR}/bulk_processor_test.cpp
 )
 
+add_unit_test(command_reader_test
+    ${UNIT_TEST_DIR}/command_reader_test.cpp
+)
+
 add_test(
     NAME self_check
     COMMAND ${UNIT_TEST_DIR}/self_check.sh $<TARGET_FILE:${PROJECT_NAME}>
