@@ -32,6 +32,7 @@ if(1) # CORE LIBRARY BLOCK
     set(CORE_SRC ${CORE_NAME}_SRC)
 
     set(${CORE_SRC}
+        ${SRC_DIR}/app.cpp
         ${SRC_DIR}/bulk_format.cpp
         ${SRC_DIR}/bulk_processor.cpp
         ${SRC_DIR}/bulk_writer.cpp
@@ -40,6 +41,7 @@ if(1) # CORE LIBRARY BLOCK
     )
 
     set(COVERAGE_SRC
+        ${SRC_DIR}/app.cpp
         ${SRC_DIR}/bulk_format.cpp
         ${SRC_DIR}/bulk_processor.cpp
         ${SRC_DIR}/bulk_writer.cpp

@@ -1,7 +1,7 @@
-#include "debug_log.h"
+#include <iostream>
 
-int main() {
-    DEBUG_LOG("Application started");
+#include "app.h"
 
-    return 0;
+int main(int argc, const char* const argv[]) {
+    return run_app(argc, argv, std::cin, std::cout, std::cerr);
 }

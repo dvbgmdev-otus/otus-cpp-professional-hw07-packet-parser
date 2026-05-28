@@ -8,7 +8,7 @@ source "$SCRIPT_DIR/../../scripts/lib/config.sh"
 # shellcheck disable=SC1091
 source "$LIB_DIR/logging.sh"
 
-BINARY="$BIN_DIR/bulk"
+BINARY="${1:-$BIN_DIR/bulk}"
 
 check_output() {
     local name="$1"
@@ -31,13 +31,18 @@ main() {
         exit 1
     fi
 
+    local workdir
+    workdir="$(mktemp -d)"
+
     local output
-    output="$("$BINARY")"
+    output="$(cd "$workdir" && printf 'cmd1\ncmd2\ncmd3\ncmd4\ncmd5\n' | "$BINARY" 3)"
 
     local expected
-    expected="Application started"
+    expected=$'bulk: cmd1, cmd2, cmd3\nbulk: cmd4, cmd5'
 
     check_output "full program output" "$expected" "$output"
+
+    rm -rf "$workdir"
 
     log_ok "Self-check passed"
 }

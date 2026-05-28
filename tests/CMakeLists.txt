@@ -45,6 +45,10 @@ add_unit_test(empty_test
     ${UNIT_TEST_DIR}/empty_test.cpp
 )
 
+add_unit_test(app_test
+    ${UNIT_TEST_DIR}/app_test.cpp
+)
+
 add_unit_test(bulk_format_test
     ${UNIT_TEST_DIR}/bulk_format_test.cpp
 )
