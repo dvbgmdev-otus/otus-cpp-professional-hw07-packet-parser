@@ -14,12 +14,8 @@ public:
 
     CommandReader(std::istream& input,
                   CommandHandler command_handler,
-                  FinishHandler finish_handler);
-
-    CommandReader(std::istream& input,
-                  CommandHandler command_handler,
                   FinishHandler finish_handler,
-                  Clock clock);
+                  Clock clock = Clock{});
 
     void read_all();
 
