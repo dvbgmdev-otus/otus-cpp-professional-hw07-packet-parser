@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# @file doc_generation.sh — сборка документации Doxygen с подсчётом ошибок и предупреждений
+# @file doc_generation.sh — сборка документации Doxygen с отчётом по ошибкам и предупреждениям
 # version: 1.4.0
 # date: 2026-05-28
 # author: BGM
@@ -11,8 +11,14 @@
 # Опции:
 #   --no-open    Не открывать HTML-документацию после генерации
 #
+# Примечание:
+#   Предупреждение Doxygen о неполном обновлении встроенного русского перевода
+#   не относится к документации проекта и не учитывается в итоговой статистике.
+#
 # История изменений:
 #   1.4.0 - 2026-05-28: Добавлена опция --no-open для запуска без открытия HTML
+#                       Из статистики исключено внешнее предупреждение Doxygen
+#                       о встроенном русском переводе
 #
 #   1.3.0 - 2026-02-05: Архитектурная переработка скрипта
 #                       Введён main() и пошаговый сценарий выполнения
@@ -36,6 +42,7 @@ LOG_FILE="doxygen.log"
 LOG_BAK=""
 WARNINGS=0
 ERRORS=0
+IGNORED_WARNINGS=0
 NO_OPEN=0
 
 # Цвета вывода
@@ -137,7 +144,14 @@ run_doxygen() {
 
 # Подсчёт предупреждений и ошибок
 analyze_log() {
-    WARNINGS=$(grep -ci "warning:" "$LOG_FILE" || true)
+    local total_warnings
+
+    total_warnings=$(grep -ci "warning:" "$LOG_FILE" || true)
+    IGNORED_WARNINGS=$(grep -ci \
+        'warning: The selected output language "russian" has not been updated' \
+        "$LOG_FILE" || true)
+
+    WARNINGS=$((total_warnings - IGNORED_WARNINGS))
     ERRORS=$(grep -ci "error:" "$LOG_FILE" || true)
 }
 
@@ -156,6 +170,10 @@ print_report() {
         echo -e "  ${YELLOW}Предупреждений: $WARNINGS${RESET}"
     else
         echo -e "  ${GREEN}Предупреждений: 0${RESET}"
+    fi
+
+    if [ "$IGNORED_WARNINGS" -gt 0 ]; then
+        echo -e "  ${YELLOW}Проигнорировано предупреждений: $IGNORED_WARNINGS${RESET}"
     fi
 
     echo
