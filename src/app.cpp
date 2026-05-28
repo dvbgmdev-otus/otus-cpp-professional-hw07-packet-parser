@@ -54,23 +54,18 @@ void process_input(std::istream& input,
 
 }  // namespace
 
-int run_app(int argc,
-            const char* const argv[],
-            std::istream& input,
-            std::ostream& output,
-            std::ostream& error,
-            CommandReader::Clock clock) {
+int run_app(int argc, const char* const argv[], AppStreams streams, CommandReader::Clock clock) {
     if (!clock) {
         clock = current_time;
     }
 
     const CliArgsParseResult cli_args = parse_cli_args(argc, argv);
     if (!cli_args.success) {
-        error << cli_args.error << '\n';
+        streams.error << cli_args.error << '\n';
         return EXIT_ERROR_CODE;
     }
 
-    process_input(input, output, cli_args.block_size, std::move(clock));
+    process_input(streams.input, streams.output, cli_args.block_size, std::move(clock));
 
     return EXIT_SUCCESS_CODE;
 }

@@ -24,7 +24,8 @@ protected:
         input.str(text);
         input.clear();
 
-        return run_app(argc, argv, input, output, error, [this]() { return next_time(); });
+        return run_app(
+            argc, argv, AppStreams{ input, output, error }, [this]() { return next_time(); });
     }
 
     std::string read_log_file(const std::string& file_name) const {

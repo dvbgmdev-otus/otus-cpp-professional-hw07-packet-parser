@@ -5,11 +5,15 @@
 
 #include "command_reader.h"
 
+struct AppStreams {
+    std::istream& input;
+    std::ostream& output;
+    std::ostream& error;
+};
+
 int run_app(int argc,
             const char* const argv[],
-            std::istream& input,
-            std::ostream& output,
-            std::ostream& error,
+            AppStreams streams,
             CommandReader::Clock clock = CommandReader::Clock{});
 
 #endif  // APP_H
