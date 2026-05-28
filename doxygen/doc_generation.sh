@@ -1,11 +1,19 @@
 #!/bin/bash
 #
 # @file doc_generation.sh — сборка документации Doxygen с подсчётом ошибок и предупреждений
-# version: 1.3.0
-# date: 2026-02-05
+# version: 1.4.0
+# date: 2026-05-28
 # author: BGM
 #
+# Использование:
+#   ./doc_generation.sh [--no-open]
+#
+# Опции:
+#   --no-open    Не открывать HTML-документацию после генерации
+#
 # История изменений:
+#   1.4.0 - 2026-05-28: Добавлена опция --no-open для запуска без открытия HTML
+#
 #   1.3.0 - 2026-02-05: Архитектурная переработка скрипта
 #                       Введён main() и пошаговый сценарий выполнения
 #                       Логика разбита на изолированные функции
@@ -28,6 +36,7 @@ LOG_FILE="doxygen.log"
 LOG_BAK=""
 WARNINGS=0
 ERRORS=0
+NO_OPEN=0
 
 # Цвета вывода
 RED="\033[0;31m"
@@ -64,10 +73,31 @@ trap on_error ERR
 #endregion
 
 #region ====================== ШАГИ СЦЕНАРИЯ ======================
+# Разбор аргументов командной строки
+parse_args() {
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --no-open)
+                NO_OPEN=1
+                ;;
+            *)
+                echo -e "${RED}❌ Неизвестный аргумент: $1${RESET}"
+                exit 1
+                ;;
+        esac
+
+        shift
+    done
+}
+
 # Вывод начальной информации
 print_start_info() {
     echo "📘 Запуск генерации документации Doxygen..."
     echo "Используется файл конфигурации: ${DOXYFILE}"
+
+    if [ "$NO_OPEN" -eq 1 ]; then
+        echo "Режим no-open: HTML-документация не будет открыта автоматически"
+    fi
 }
 
 # Проверка наличия doxygen
@@ -157,6 +187,7 @@ ci_policy() {
 #endregion
 
 main() {
+    parse_args "$@"
     print_start_info
     check_environment
     prepare_workdir
@@ -164,10 +195,11 @@ main() {
     run_doxygen
     analyze_log
     print_report
-    open_html
+    if [ "$NO_OPEN" -eq 0 ]; then
+        open_html
+    fi
     remove_log_backup
     ci_policy
 }
 
 main "$@"
-
