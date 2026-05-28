@@ -24,10 +24,8 @@ CommandReader::CommandReader(std::istream& input,
 
 void CommandReader::read_all() {
     std::string command;
-
     while (std::getline(m_input, command)) {
         m_command_handler(command, m_clock());
     }
-
     m_finish_handler();
 }

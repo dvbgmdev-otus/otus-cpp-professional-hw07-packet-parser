@@ -46,9 +46,7 @@ TEST_F(CommandReaderTest, ReadAll_WhenInputHasLines_EmitsAllCommands) {
         },
         [this]() { save_finish(); },
         [this]() { return next_time(); });
-
     reader.read_all();
-
     EXPECT_EQ((std::vector<ReceivedCommand>{
                   { "cmd1", 100 },
                   { "cmd2", 101 },
@@ -67,9 +65,7 @@ TEST_F(CommandReaderTest, ReadAll_WhenInputHasEmptyLine_EmitsEmptyCommand) {
         },
         [this]() { save_finish(); },
         [this]() { return next_time(); });
-
     reader.read_all();
-
     EXPECT_EQ((std::vector<ReceivedCommand>{
                   { "cmd1", 100 },
                   { "", 101 },
@@ -88,9 +84,7 @@ TEST_F(CommandReaderTest, ReadAll_WhenInputEnds_EmitsFinishAfterCommands) {
         },
         [this]() { save_finish(); },
         [this]() { return next_time(); });
-
     reader.read_all();
-
     EXPECT_EQ(1U, finish_count);
     EXPECT_EQ((std::vector<std::string>{ "command", "finish" }), events);
 }
@@ -105,9 +99,7 @@ TEST_F(CommandReaderTest, ReadAll_WhenInputIsEmpty_EmitsOnlyFinish) {
         },
         [this]() { save_finish(); },
         [this]() { return next_time(); });
-
     reader.read_all();
-
     EXPECT_TRUE(commands.empty());
     EXPECT_EQ(1U, finish_count);
     EXPECT_EQ((std::vector<std::string>{ "finish" }), events);
@@ -127,11 +119,8 @@ TEST_F(CommandReaderTest, ReadAll_WhenDefaultClockUsed_EmitsCurrentTimestamp) {
             save_command(command, received_at);
         },
         [this]() { save_finish(); });
-
     reader.read_all();
-
     const std::time_t after = std::time(nullptr);
-
     ASSERT_EQ(1U, commands.size());
     EXPECT_EQ("cmd1", commands[0].first);
     EXPECT_LE(before, commands[0].second);

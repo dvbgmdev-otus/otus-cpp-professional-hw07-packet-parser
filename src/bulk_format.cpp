@@ -10,7 +10,6 @@ std::string format_bulk(const CommandBlock& block) {
         if (i > 0) {
             output << ", ";
         }
-
         output << block.commands[i];
     }
 

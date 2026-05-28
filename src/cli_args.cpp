@@ -1,7 +1,7 @@
 #include "cli_args.h"
 
-#include <cerrno>
 #include <cctype>
+#include <cerrno>
 #include <cstdlib>
 
 namespace {
@@ -16,15 +16,12 @@ CliArgsParseResult make_success(std::size_t block_size) {
 
 bool is_decimal_number(const char* value) {
     const char* current = value;
-
     while (*current != '\0') {
         if (!std::isdigit(static_cast<unsigned char>(*current))) {
             return false;
         }
-
         ++current;
     }
-
     return current != value;
 }
 
@@ -42,7 +39,6 @@ CliArgsParseResult parse_cli_args(int argc, const char* const argv[]) {
 
     errno = 0;
     const unsigned long long parsed = std::strtoull(value, nullptr, 10);
-
     if (errno == ERANGE || parsed == 0) {
         return make_error("Block size must be a positive integer");
     }

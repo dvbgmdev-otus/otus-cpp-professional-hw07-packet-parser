@@ -37,9 +37,7 @@ TEST_F(BulkWriterTest, ConsoleWriter_WhenBlockWritten_EmitsBulkLine) {
     std::ostringstream output;
     ConsoleBulkWriter writer(output);
     const CommandBlock block{ { "cmd1", "cmd2" }, 123 };
-
     writer.write(block);
-
     EXPECT_EQ("bulk: cmd1, cmd2\n", output.str());
 }
 
@@ -51,9 +49,7 @@ TEST_F(BulkWriterTest, ConsoleWriter_WhenBlockWritten_EmitsBulkLine) {
 TEST_F(BulkWriterTest, FileWriter_WhenBlockWritten_CreatesTimestampedFile) {
     FileBulkWriter writer;
     const CommandBlock block{ { "cmd1", "cmd2" }, 123 };
-
     writer.write(block);
-
     std::ifstream input(log_file_name);
     EXPECT_TRUE(input.is_open());
 }
@@ -62,9 +58,7 @@ TEST_F(BulkWriterTest, FileWriter_WhenBlockWritten_CreatesTimestampedFile) {
 TEST_F(BulkWriterTest, FileWriter_WhenBlockWritten_WritesBulkLine) {
     FileBulkWriter writer;
     const CommandBlock block{ { "cmd1", "cmd2" }, 123 };
-
     writer.write(block);
-
     EXPECT_EQ("bulk: cmd1, cmd2\n", read_log_file());
 }
 

@@ -1,12 +1,12 @@
 #ifndef BULK_PROCESSOR_H
 #define BULK_PROCESSOR_H
 
-#include "command_block.h"
-
 #include <cstddef>
 #include <ctime>
 #include <functional>
 #include <string>
+
+#include "command_block.h"
 
 class BulkProcessor {
 public:
@@ -19,8 +19,7 @@ public:
 
 private:
     bool is_dynamic_block_active() const;
-    void append_command_to_current_block(const std::string& command,
-                                         std::time_t received_at);
+    void append_command_to_current_block(const std::string& command, std::time_t received_at);
     void flush_current_block();
     void reset_current_block();
 
