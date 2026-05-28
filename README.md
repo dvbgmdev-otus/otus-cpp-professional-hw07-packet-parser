@@ -1,31 +1,156 @@
 # ДЗ-07. Парсер пакетных команд
-https://otusmetodist.yonote.ru/share/2cb07ace-75b1-48fe-b6fd-259b39f6025a/doc/7-parser-paketnyh-komand-5hPBIet4Pt
 
-## Планируемая структура
+Утилита `bulk` читает команды из стандартного ввода, группирует их в блоки и
+выводит каждый готовый блок:
+
+- в консоль;
+- в отдельный файл `bulk<timestamp>.log`, где `timestamp` — время получения
+  первой команды блока.
+
+Одна команда — одна строка входного потока. Содержимое команды не
+интерпретируется, кроме служебных строк `{` и `}`.
+
+## Сборка
+
+```bash
+./prj build
+```
+
+После сборки бинарный файл находится в директории сборки:
+
+```text
+build/bin/bulk
+```
+
+Имя устанавливаемого бинарного файла: `bulk`.
+
+## Запуск
+
+Размер статического блока передается единственным аргументом командной строки:
+
+```bash
+./build/bin/bulk 3
+```
+
+Аргумент должен быть положительным целым числом.
+
+## Статические блоки
+
+В обычном режиме команды накапливаются блоками по `N` строк. Когда блок
+достигает заданного размера, он сразу выводится.
+
+Пример для `N = 3`:
+
+```text
+cmd1
+cmd2
+cmd3
+cmd4
+cmd5
+```
+
+Вывод:
+
+```text
+bulk: cmd1, cmd2, cmd3
+bulk: cmd4, cmd5
+```
+
+Если входной поток заканчивается до заполнения очередного статического блока,
+накопленный неполный блок выводится принудительно.
+
+## Динамические блоки
+
+Строка `{` начинает динамический блок. Перед началом динамического блока
+накопленный статический блок, если он есть, выводится досрочно.
+
+В динамическом блоке ограничение размера `N` не применяется. Все команды
+накапливаются до соответствующей строки `}`. После закрытия динамический блок
+выводится целиком.
+
+Пример для `N = 3`:
+
+```text
+cmd1
+cmd2
+{
+cmd3
+cmd4
+}
+{
+cmd5
+cmd6
+{
+cmd7
+cmd8
+}
+cmd9
+}
+{
+cmd10
+cmd11
+```
+
+Вывод:
+
+```text
+bulk: cmd1, cmd2
+bulk: cmd3, cmd4
+bulk: cmd5, cmd6, cmd7, cmd8, cmd9
+```
+
+Вложенные строки `{` и `}` внутри динамического блока управляют только глубиной
+вложенности и не попадают в список команд. Если входной поток заканчивается
+внутри незакрытого динамического блока, весь этот динамический блок
+игнорируется.
+
+## Файлы логов
+
+Каждый выведенный блок дополнительно сохраняется в файл:
+
+```text
+bulk<timestamp>.log
+```
+
+Например:
+
+```text
+bulk1517223860.log
+```
+
+Файл создается в текущей рабочей директории процесса. Содержимое файла совпадает
+с консольной строкой блока:
+
+```text
+bulk: cmd1, cmd2, cmd3
+```
+
+## Проверка
+
+Запуск unit-тестов:
+
+```bash
+./prj test
+```
+
+Самопроверка сценариев запуска подключена как отдельный CTest-тест:
+
+```text
+self_check
+```
+
+## Структура проекта
 
 ```text
 src/
   main.cpp
-
-  app.h
-  app.cpp
-
-  cli_args.h
-  cli_args.cpp
-
+  app.h / app.cpp
+  cli_args.h / cli_args.cpp
   command_block.h
-
-  command_reader.h
-  command_reader.cpp
-
-  bulk_processor.h
-  bulk_processor.cpp
-
-  bulk_format.h
-  bulk_format.cpp
-
-  bulk_writer.h
-  bulk_writer.cpp
+  command_reader.h / command_reader.cpp
+  bulk_processor.h / bulk_processor.cpp
+  bulk_format.h / bulk_format.cpp
+  bulk_writer.h / bulk_writer.cpp
 ```
 
 ## Ответственности модулей
@@ -33,12 +158,12 @@ src/
 ```text
 main.cpp
   Точка входа.
-  Только вызывает run_app(argc, argv, std::cin, std::cout, std::cerr).
+  Передает argc, argv, std::cin, std::cout и std::cerr в run_app().
 
 app.h / app.cpp
   Оркестратор приложения.
   Разбирает CLI через cli_args.
-  Создает reader, processor, writers.
+  Создает reader, processor и writers.
   Связывает компоненты callback-ами.
   Запускает чтение команд.
   Возвращает exit code.
@@ -56,14 +181,14 @@ command_block.h
 command_reader.h / command_reader.cpp
   Читает команды из std::istream построчно.
   Не знает про bulk-логику.
-  На каждую строку вызывает on_command(line).
-  После EOF вызывает on_finish().
+  На каждую строку вызывает обработчик команды.
+  После EOF вызывает обработчик завершения.
 
 bulk_processor.h / bulk_processor.cpp
   Содержит бизнес-логику пакетирования.
   Обрабатывает статические блоки размера N.
   Обрабатывает динамические блоки через { и }.
-  При готовности блока вызывает on_block(CommandBlock).
+  При готовности блока вызывает обработчик CommandBlock.
   Не знает про stdin, stdout, stderr, файлы и CLI.
 
 bulk_format.h / bulk_format.cpp
@@ -72,8 +197,8 @@ bulk_format.h / bulk_format.cpp
 
 bulk_writer.h / bulk_writer.cpp
   Содержит вывод готовых блоков.
-  ConsoleWriter пишет отформатированный блок в std::ostream.
-  FileWriter пишет отформатированный блок в bulk<timestamp>.log.
+  ConsoleBulkWriter пишет отформатированный блок в std::ostream.
+  FileBulkWriter пишет отформатированный блок в bulk<timestamp>.log.
 ```
 
 ## Поток данных
@@ -85,8 +210,8 @@ main
     -> CommandReader
       -> BulkProcessor
         -> CommandBlock
-          -> ConsoleWriter
-          -> FileWriter
+          -> ConsoleBulkWriter
+          -> FileBulkWriter
 ```
 
 ## Связи между модулями
